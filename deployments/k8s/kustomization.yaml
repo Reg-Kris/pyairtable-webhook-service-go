@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: {{SERVICE_NAME_LOWER}}
+
+namespace: {{SERVICE_NAME_LOWER}}
+
+resources:
+- namespace.yaml
+- configmap.yaml
+- deployment.yaml
+- service.yaml
+- ingress.yaml
+- hpa.yaml
+
+images:
+- name: {{SERVICE_NAME_LOWER}}
+  newTag: latest
+
+commonLabels:
+  app: {{SERVICE_NAME_LOWER}}
+  environment: production
+
+patches:
+- target:
+    kind: Deployment
+    name: {{SERVICE_NAME_LOWER}}
+  patch: |
+    - op: replace
+      path: /spec/replicas
+      value: 3
